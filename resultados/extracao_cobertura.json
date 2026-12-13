@@ -1,0 +1,42 @@
+{
+  "duracao_s": 5.2,
+  "pedidos": 8000,
+  "lidos_por_completo": 8000,
+  "com_residuo_nao_explicado": 0,
+  "fornecedor_do_cadastro_identificado": 7700,
+  "fornecedor": {
+    "exato": 6689,
+    "folha": 500,
+    "grafia_aproximada": 432,
+    "fora_cadastro": 300,
+    "parte_do_nome": 68,
+    "sem_sufixo": 11
+  },
+  "valor": {
+    "exato": 5100,
+    "ausente": 2400,
+    "aproximado": 500
+  },
+  "data": {
+    "ausente": 3128,
+    "dia": 2572,
+    "mes": 2200,
+    "relativa": 100
+  },
+  "forma": {
+    "ausente": 6955,
+    "PIX": 511,
+    "TED": 319,
+    "BOLETO": 215
+  },
+  "combinacao": {
+    "fornecedor + valor + data:dia": 2572,
+    "fornecedor + valor": 2128,
+    "fornecedor + data:mes": 1000,
+    "fornecedor": 1000,
+    "fornecedor + valor + data:mes": 900,
+    "fornecedor:fora_cadastro + data:mes": 300,
+    "fornecedor + data:relativa": 100
+  },
+  "flags": {}
+}

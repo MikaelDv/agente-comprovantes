@@ -216,7 +216,15 @@ decisão. Registre este prompt como entrada nº 3 do log.
 - Desempate por ano registrado em §10.2 do relatório.
 - `scripts/verificacao/` com dois scripts que imprimem só contagens: `cnpj_recuperado.py` e
   `gabarito_dev.py` (este lê só a parte de desenvolvimento).
-- Etapa 3: ver o fim desta entrada.
+- Etapa 3: `src/agente/extracao.py` (extração determinística), `src/agente/ler_pedidos.py`
+  (execução nos 8.000 e resumo de cobertura) e `tests/test_extracao.py`, com 26 testes. Total de
+  164 testes passando. Resultados no relatório de qualidade, §11.
+- Durante a etapa 3 a IA cometeu dois erros, e as medições os pegaram:
+  - Meses por extenso não eram lidos.
+  - O casamento por grafia aproximada aceitava nomes que não estão no cadastro.
+  O segundo foi corrigido exigindo razão social completa, com sufixo.
+- O plano B com LLM não foi implementado. Não há chave de API no ambiente, e a extração
+  determinística não deixou nenhum pedido para ele. Ficou como pergunta ao candidato.
 
 ### Decisão do candidato
 _A preencher._

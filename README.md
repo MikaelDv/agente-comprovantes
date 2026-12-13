@@ -5,7 +5,7 @@ e-mail), o agente decide entre **enviar**, **pedir_informacao** ou **escalar**, 
 política de 6 regras da base. O desenho erra para o lado seguro: enviar a quem não tem permissão
 é o erro mais grave.
 
-> **Estado:** sessão 2. Leitura, normalização e consolidação dos comprovantes e dos pedidos implementadas e testadas (etapas 1 e 2). O agente (extração, busca, regras, resposta) ainda não foi implementado.
+> **Estado:** sessão 3. Etapas 1 e 2 (leitura, normalização e consolidação) e etapa 3 (leitura do conteúdo dos pedidos) implementadas e testadas. Busca de candidatos, regras de decisão e resposta ainda não foram implementadas.
 
 ## Onde colocar a base
 A base **não é versionada** (repositório público; `data/` está no `.gitignore`). Copie o conteúdo
@@ -31,6 +31,9 @@ python -m pytest -rs
 # etapas 1 e 2: leitura + consolidação -> data/interim/*.csv e resultados/processamento_resumo.json
 cd src && python -m processamento.pipeline --base ../data/raw --saida ../data/interim --resumo ../resultados/processamento_resumo.json && cd ..
 
+# etapa 3: leitura do conteúdo dos pedidos -> data/interim/extracoes.csv e resultados/extracao_cobertura.json
+cd src && python -m agente.ler_pedidos --base ../data/raw --saida ../data/interim --resumo ../resultados/extracao_cobertura.json && cd ..
+
 # exploração (sessão 1, opcional):
 python scripts/exploracao/carregar_bruto.py      data/raw data/interim/registros_brutos.pkl
 python scripts/exploracao/explorar_defeitos.py   data/interim/registros_brutos.pkl data/raw
@@ -41,6 +44,7 @@ python scripts/exploracao/explorar_gabarito.py
 # verificações pontuais (imprimem só contagens):
 PYTHONPATH=src python scripts/verificacao/cnpj_recuperado.py data/raw
 PYTHONPATH=src python scripts/verificacao/gabarito_dev.py data/interim   # só a parte de desenvolvimento
+PYTHONPATH=src python scripts/verificacao/extracao_dev.py data/raw data/interim   # idem
 ```
 _Geração do `predicoes.csv`: etapas seguintes._
 

@@ -216,3 +216,47 @@ Cinco linhas `;` têm data e valor sem separador, e a divisão admite duas leitu
 legíveis da base são de 2026. A linha leva a marca `txt_campos_colados_data+valor_desempate_por_ano`
 e continua identificável nas saídas. Se nenhuma leitura cair em 2026, ou se mais de uma cair, a
 linha vira irrecuperável e só o protocolo é guardado. Isso não aconteceu nesta base.
+
+## 11. Leitura do conteúdo dos pedidos (etapa 3, sessão 3) [V]
+
+Código: `src/agente/extracao.py`, com testes em `tests/test_extracao.py`. Execução:
+`python -m agente.ler_pedidos`, cerca de 5 s para os 8.000. O resumo vai para
+`resultados/extracao_cobertura.json`. Tudo é determinístico (regex, índice do cadastro e
+distância de edição), sem LLM.
+
+| Campo | Resultado nos 8.000 |
+| --- | --- |
+| Lidos por completo (nenhum número ou nome próprio sem explicação no resto do texto) | **8.000** |
+| Fornecedor | razão social exata 6.689; folha 500; erro de grafia 432; parte distinta de um único nome (`NuvemBR`, `Horizonte`) 68; razão social sem sufixo 11; **fora do cadastro 300**; nenhum pedido sem fornecedor |
+| Valor | exato 5.100; aproximado 500, como intervalo de meia unidade da última casa dita (`uns R$ 12,6 mil` = 12.550 a 12.650); ausente 2.400 |
+| Data | dia 2.572; mês 2.200; "ontem" 100; ausente 3.128 |
+| Forma | PIX 511, TED 319, boleto 215 |
+
+Regras que evitam leitura errada:
+- O erro de grafia só é aceito numa **razão social completa**, isto é, com sufixo societário,
+  e com uma única distância mínima (até 1 letra em nomes curtos e até 2 nos demais). Sem essa
+  exigência, 42 dos 300 nomes fora do cadastro (`Tufão Consultoria`, `Oásis Serviços`) ficavam a
+  1 ou 2 letras de um nome real, e 30 deles casavam com um fornecedor só. Seria uma identificação
+  falsa.
+- Uma parte do nome só identifica o fornecedor se tiver uma palavra não genérica e aparecer em
+  **um único** nome do cadastro.
+- Empate entre fornecedores não é desfeito: a extração devolve todos os candidatos, e a decisão
+  fica para as regras.
+- "Ontem" é a véspera da data de recebimento do pedido. Todos os pedidos chegaram em novembro de
+  2026, e os pagamentos vão até 31/10/2026. Por isso nenhum dos 100 pedidos com "ontem" tem
+  pagamento na data. O único deles na parte de desenvolvimento é escalado pelo gabarito como
+  "nenhum comprovante". A data não é ampliada.
+
+Conferência na parte de desenvolvimento (`scripts/verificacao/extracao_dev.py`, por protocolo
+citado no gabarito):
+
+| Campo | Resultado |
+| --- | --- |
+| Fornecedor | 162/162 compatíveis (70 enviar, 18 escalar, 74 candidatos de pedir_informacao) |
+| Valor | 88/88 compatíveis quando o pedido traz valor |
+| Data | 130/130 compatíveis quando o pedido traz data e o pagamento tem data; 2 candidatos com data desconhecida |
+| Forma | 25/25 compatíveis quando citada |
+
+A cobertura de 100% mede a aderência aos moldes de frase desta base. As palavras de molde foram
+listadas a partir dos próprios 8.000 textos, sem usar rótulo. Um texto com redação nova pode
+cair em "resíduo não explicado", e esse é o gatilho previsto para o plano B com LLM.
