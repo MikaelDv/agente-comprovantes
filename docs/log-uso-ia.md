@@ -1,0 +1,222 @@
+# Log de uso de IA
+
+Uma entrada por sessão: ferramenta, data, prompt, o que a IA produziu e o que o candidato aceitou
+ou rejeitou. A coluna "Decisão do candidato" é preenchida por mim, não pela IA.
+
+---
+
+## Entrada nº 1: preparação do repositório e exploração da base
+
+- **Ferramenta:** Claude Code (CLI), modelo Claude (família Claude 5), em modo agente com acesso ao
+  terminal local
+- **Data:** 2026-12-12
+- **Objetivo:** preparar o repositório, explorar a base com scripts e sair com um plano. Sem
+  implementar o agente.
+
+### Prompt (íntegra)
+
+```text
+Vou desenvolver a solução de um case de processo seletivo (Trainee Next AI, grupo OLX).
+Nesta primeira sessão quero apenas preparar o repositório, explorar a base e sair com
+um plano. Não implemente o agente ainda.
+
+## Contexto do problema
+Áreas internas pedem ao time financeiro comprovantes de pagamentos já feitos. Os pedidos
+chegam em texto livre (CSV, Slack, e-mail), muitas vezes sem data ou valor. Preciso de um
+agente que, para cada pedido, decida entre enviar, pedir_informacao ou escalar, seguindo
+a política de 6 regras da base. Enviar comprovante a quem não tem permissão é o erro mais
+grave: na dúvida, o desenho deve errar para o lado seguro.
+
+## Base
+Está em <caminho-local>/base_candidato. Copie para data/raw/ neste projeto, sem
+alterar a origem, e trabalhe só sobre a cópia. Comece lendo, nesta ordem, README.md,
+politica_atendimento.md e dicionario_layouts.md: eles são a fonte da verdade.
+- comprovantes/xml (100 arquivos, layouts v1 e v2, às vezes no mesmo arquivo),
+  comprovantes/txt (50 arquivos; delimitado por ";", por "|" ou largura fixa de 103),
+  comprovantes/excel (25 arquivos, várias abas, cabeçalho em posição e nomes variáveis);
+  150.000 registros no total;
+- pedidos/pedidos.csv (3.000), pedidos/slack_export.json (3.000), pedidos/emails/*.eml (2.000);
+- centros_de_custo.xlsx (centros de custo e área dona, fornecedores, solicitantes);
+- treino/respostas_treino.csv: gabarito de 200 pedidos
+  (id_pedido, acao, protocolo, arquivo, motivo).
+O nome do arquivo não indica o layout nem o conteúdo: detecte pelo conteúdo. Há arquivos
+fora de UTF-8 e registros que fogem do dicionário.
+
+## Pontos da política que não posso errar
+- Folha (CC-RH-02) só para RH ou Finanças; qualquer outra área, escalar.
+- Só envia para solicitante da área dona do centro de custo; se o comprovante não traz
+  centro de custo, vale o padrão do fornecedor (aba fornecedores).
+- Mesmo protocolo = mesmo pagamento; entre vias vale a 2ª, e o arquivo informado é o dela.
+  Pagamentos diferentes possíveis = perguntar data ou valor.
+- Nenhum registro correspondente = escalar, sem aproximar.
+- Resposta com até 5 linhas, sem conta completa (no máximo 4 últimos dígitos) e sem
+  código de barras.
+
+## Entregáveis que o repositório precisa ter ao final
+README (rodar do zero, escopo, fora de escopo, onde colocar a base); pastas separadas para
+dados, processamento, agente, testes e resultados; decisões de arquitetura (alternativas
+descartadas e pontos de humano no circuito); testes automatizados de leitura e
+processamento dos formatos; relatório de qualidade de dados (defeito, tratamento, o que foi
+sinalizado ou descartado); predicoes.csv; log de uso de IA; estimativa de custo (do
+exercício e projeção em produção).
+
+## Pendências a registrar, não a resolver sozinho
+- Nomes das colunas do predicoes.csv: a página do case pede Id_pedido, acao, Protocolo,
+  Arquivo, Justificativa, resposta_rascunho; o gabarito usa id_pedido, acao, protocolo,
+  arquivo, motivo. Vou confirmar com a organização.
+- A página fala em predições para os 7.800 pedidos sem gabarito; o README da base manda
+  processar os 8.000. Até eu confirmar, planeje para os 8.000.
+
+## Restrições
+- Repositório público: nunca versionar a base, chaves, tokens ou dados pessoais.
+  data/ entra no .gitignore antes do primeiro commit.
+- Python. Prefira o caminho determinístico (parsing, normalização, busca, regras de
+  permissão em código) e reserve LLM para onde o texto livre realmente exigir; custo e
+  reprodutibilidade contam na avaliação.
+- As regras de permissão devem ser código testável, não instrução de prompt.
+- Os 200 pedidos rotulados são meu único conjunto de validação: não ajuste regras caso a
+  caso a ponto de decorá-los; separe uma parte para conferência final.
+
+## O que fazer agora
+1. git init, .gitignore, estrutura de pastas, cópia da base e README esqueleto.
+2. Criar docs/log-uso-ia.md e registrar este prompt como entrada nº 1 (ferramenta, data,
+   prompt, o que foi aceito ou rejeitado). Mantenha o log atualizado a cada sessão.
+3. Explorar a base com scripts, não com suposições, e me relatar com números:
+   - layout real de cada arquivo de comprovante frente ao dicionário, e os defeitos
+     encontrados (encoding, datas, valores, CNPJ, protocolos fora do padrão, duplicatas,
+     vias, centro de custo ausente, abas e cabeçalhos irregulares), com contagem e exemplo;
+   - os três canais de pedido: campos disponíveis, como identificar o solicitante e a
+     área, e se a área declarada no pedido bate com a aba solicitantes;
+   - no gabarito: distribuição das ações, os valores distintos de motivo com suas
+     contagens, e o que nos pedidos e nos dados distingue cada ação.
+4. Iniciar docs/qualidade-dados.md com os achados do item 3.
+5. Propor a arquitetura e um plano em etapas, com alternativas e trade-offs, e como vamos
+   medir: acurácia por ação, acerto de protocolo e arquivo e, em separado, a contagem de
+   envios indevidos. Pare aqui e aguarde minha aprovação antes de implementar.
+
+Diga claramente o que você verificou nos dados e o que é hipótese.
+```
+
+### O que a IA produziu
+- `git init` na branch `main`; `.gitignore` com `data/`, `.env*`, chaves e `.venv/`, conferido
+  com `git check-ignore`; estrutura de pastas; cópia da base para `data/raw/` (2.182 arquivos;
+  a origem não foi alterada); `README.md` esqueleto; `requirements.txt`. **Nenhum commit foi feito.**
+- Scripts de exploração em `scripts/exploracao/`: carga tolerante dos 150.000 registros, medição
+  de defeitos por campo, perfil dos canais de pedido, censo dos textos e cruzamento com o gabarito.
+- `src/avaliacao/particao.py`: partição determinística e estratificada do gabarito em 140
+  pedidos de desenvolvimento e 60 de conferência final, **congelada antes de qualquer regra**.
+  Na exploração, só a parte de desenvolvimento foi cruzada com os dados; da conferência, só as
+  contagens por ação e por motivo foram vistas.
+- `docs/qualidade-dados.md` com os achados medidos, separando o que é verificado do que é hipótese.
+- Proposta de arquitetura e plano em etapas, na resposta da sessão, para aprovação.
+
+### Decisão do candidato
+_A preencher: o que foi aceito, rejeitado ou corrigido._
+
+---
+
+## Entrada nº 2: etapas 1 e 2 (leitores, consolidação e testes)
+
+- **Ferramenta:** Claude Code (CLI), modelo Claude (família Claude 5), em modo agente com acesso ao
+  terminal local
+- **Data:** 2026-12-12
+- **Objetivo:** implementar leitura, normalização e consolidação com testes, e parar antes da etapa 3.
+
+### Prompt (íntegra)
+
+```text
+Plano aprovado, com os ajustes abaixo. Pode implementar as etapas 1 e 2 (leitores,
+consolidação e testes) e parar para me mostrar os resultados antes da etapa 3.
+
+Decisões:
+2. Ano errado: tratar como data desconhecida e sinalizar. Aprovado.
+3. Cópias de 1ª via: regra aprovada (registro mais completo, depois ordem de leitura).
+   Mas explique a diferença entre os 1.338 protocolos com duas cópias de 1ª via e os 901
+   "em arquivos diferentes".
+4. Protocolos em pedir_informacao: seguir o formato do gabarito. Aprovado.
+5. Erro de grafia: aprovado. Valor aproximado aceita só o intervalo de arredondamento
+   expresso no pedido ("uns R$ 12,6 mil" = 12.550 a 12.650); valor exato exige igualdade.
+
+Ajustes ao plano:
+- Meça, nos 140, o que o gabarito faz quando o pedido é ambíguo e nenhum candidato
+  pertence à área do solicitante. A ordem das regras sai dessa medição.
+- A resposta de pedir_informacao nunca lista datas, valores ou protocolos dos candidatos
+  no texto ao solicitante; só diz o que falta. Inclua isso no validador.
+- Conte quantos pedidos mudam de ação por tratar campo desconhecido como compatível.
+- Inclua na avaliação a distribuição das ações nos 8.000, comparada à do gabarito.
+- Implemente o plano B com LLM como componente opcional e meça cobertura, acerto e custo,
+  mesmo que atue em poucos pedidos; preciso desses números para a estimativa de custo.
+
+Antes do primeiro commit: mostre o git config user.name e user.email para eu confirmar,
+troque no log de IA o caminho local da base por um caminho genérico, e confirme que
+docs/qualidade-dados.md traz só exemplos pontuais. Depois disso, pode commitar o que
+está pronto, sem data/, e registrar este prompt como entrada nº 2 do log.
+```
+
+### O que a IA produziu
+- `src/processamento/`: detecção de formato e encoding pelo conteúdo; normalização campo a campo
+  com flags; leitores tolerantes de XML (v1/v2/misto), TXT (`;`, `|`, fixo, com recuperação de
+  linhas irregulares) e Excel (cabeçalho por vocabulário); leitura do cadastro; leitura dos três
+  canais de pedido com identificação pelo cadastro; consolidação por protocolo (2ª via, depois
+  completude, depois ordem de leitura) com órfãos mantidos; `pipeline.py` que grava os
+  intermediários em `data/interim/` (fora do git) e o resumo de contagens em `resultados/`.
+- `tests/`: 135 testes (unitários com dados inventados e integração com a base real), todos passando.
+- `docs/qualidade-dados.md` §10 com o tratamento aplicado; README com instruções de execução.
+- No log, o caminho local da base foi trocado por `<caminho-local>`. No relatório de qualidade,
+  o único nome de pessoa usado como exemplo foi substituído por um exemplo de caractere.
+- Ficaram para as etapas seguintes, conforme pedido: medição da ordem das regras nos 140,
+  validador de pedir_informacao, contagem do efeito de "campo desconhecido = compatível",
+  distribuição das ações nos 8.000 e plano B com LLM.
+
+### Decisão do candidato
+_A preencher._
+
+## Entrada nº 3: commits por assunto, respostas de verificação e etapa 3 (leitura dos pedidos)
+
+### Prompt (íntegra)
+```
+Pode fazer o primeiro commit na main com essa identidade. Prefiro que sejam commits
+separados por assunto (estrutura e documentos; leitores e testes; consolidação), não um
+só com os 36 arquivos.
+
+Antes de commitar:
+- Os testes de integração que leem data/raw/ devem ser pulados com mensagem clara quando
+  a base não estiver presente, e o README deve explicar isso. Quem clonar o repositório
+  sem a base precisa ver os testes unitários passando e nenhum erro.
+
+Desempate das linhas com data e valor colados: aprovado. Mantenha a sinalização e
+registre o caso no relatório de qualidade.
+
+Dúvidas que quero respondidas antes da etapa 3:
+1. "88/88 arquivos iguais": nos 140 de desenvolvimento espero cerca de 70 pedidos de
+   enviar. O que compõe os 88? E a comparação partiu do protocolo do gabarito ou já é o
+   resultado de ponta a ponta?
+2. Recuperação de CNPJ (letra O, espaço, último dígito faltando): qual é a regra exata?
+   Só aceito quando o que sobra aponta para um único CNPJ do cadastro e o nome do
+   favorecido confere. Quantos registros foram recuperados por cada critério e quantos
+   ficaram ambíguos?
+
+Decisão 1 (centro de custo fora do cadastro): escalar, como já respondi. O que falta é a
+verificação: algum dos 140 pedidos de desenvolvimento cai nesse caso? O que o gabarito faz?
+
+Depois do commit e dessas respostas, siga para a etapa 3 (leitura dos pedidos, com
+cobertura medida nos 8.000) e pare para me mostrar os resultados antes das regras de
+decisão. Registre este prompt como entrada nº 3 do log.
+```
+
+### O que a IA produziu
+- Testes de integração pulados com motivo explícito quando `data/raw/` não existe. Foi conferido
+  numa cópia do repositório sem `data/`: 128 passaram, 7 foram pulados e nenhum deu erro. O README
+  ganhou a seção "Testes sem a base".
+- A pergunta 2 revelou que a regra de CNPJ não atendia ao critério pedido: CNPJ com letra `O` ou
+  espaço não exigia confirmação pelo nome, e 76 CNPJs sem um dígito do meio eram identificados só
+  pelo nome. A regra foi corrigida para "único CNPJ do cadastro + nome confere" nos três
+  critérios, com testes. As contagens estão em `docs/qualidade-dados.md` §10.1. Os pagamentos sem
+  fornecedor passaram de 52 para 124.
+- Desempate por ano registrado em §10.2 do relatório.
+- `scripts/verificacao/` com dois scripts que imprimem só contagens: `cnpj_recuperado.py` e
+  `gabarito_dev.py` (este lê só a parte de desenvolvimento).
+- Etapa 3: ver o fim desta entrada.
+
+### Decisão do candidato
+_A preencher._

@@ -1,0 +1,27 @@
+# Base do case, chaves e dados pessoais: nunca versionar
+data/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Resultados intermediarios (o predicoes.csv final e versionado explicitamente)
+resultados/tmp/
+
+# Editor / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+.claude/settings.local.json
