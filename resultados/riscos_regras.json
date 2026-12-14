@@ -1,0 +1,46 @@
+{
+  "valor_exato": {
+    "fornecedores_com_pagamento": 1823,
+    "pares_de_pagamentos_do_mesmo_fornecedor_com_valor": 28716617,
+    "pares_com_mesmo_valor_ao_centavo": 181,
+    "q_global": 6.302970854819006e-06,
+    "fornecedores_com_algum_par": 39,
+    "valores_repetidos_por_multiplicidade": {
+      "2": 44,
+      "3": 7,
+      "4": 2,
+      "5": 1,
+      "8": 1,
+      "12": 1
+    },
+    "envios_criados_pela_regra": 719,
+    "envios_criados_de_fornecedor_com_par": 52,
+    "candidatos_sem_valor_descartados_por_envio": {
+      "1": 473,
+      "2": 143,
+      "3": 51,
+      "4": 17,
+      "5": 13,
+      "6": 9,
+      "8": 3,
+      "9": 4,
+      "11": 2,
+      "12": 1,
+      "13": 1,
+      "16": 1,
+      "19": 1
+    },
+    "envios_errados_esperados_q_global": 0.008,
+    "envios_errados_esperados_q_por_fornecedor": 0.01
+  },
+  "limitacao_data_desconhecida": {
+    "pedidos_8000": 20,
+    "por_numero_de_candidatos_de_data_desconhecida": {
+      "1": 20
+    },
+    "acao_se_o_candidato_confirmado_fosse_o_unico": {
+      "enviar": 20
+    },
+    "na_parte_dev_acao_do_gabarito": {}
+  }
+}

@@ -228,3 +228,112 @@ decisão. Registre este prompt como entrada nº 3 do log.
 
 ### Decisão do candidato
 _A preencher._
+
+## Entrada nº 4: correções na busca e etapas 4 a 6 (regras, respostas com validador, avaliação)
+
+### Prompt (íntegra)
+```
+Pode commitar a etapa 3 na main. Não espere o plano B: siga para as etapas 4 a 6 (regras
+de decisão, respostas com validador e avaliação nos 140 de desenvolvimento) e pare para
+me mostrar os resultados antes de tocar nos 60 da conferência final.
+
+CNPJ: regra aprovada, incluindo o dígito faltando no meio.
+
+Duas correções antes das regras:
+1. Os 124 pagamentos sem fornecedor identificado não podem sumir da busca. Trate como os
+   registros sem protocolo: entram como candidatos possíveis pelo nome do favorecido,
+   aumentam a dúvida, e nunca são enviados. Meça quantos pedidos mudam de ação com isso.
+2. Nomes parciais ou sem sufixo (79 pedidos): quando o texto é compatível com mais de um
+   fornecedor do cadastro, a busca considera os pagamentos de todos eles. Se depois de
+   data e valor sobrar mais de um pagamento, é pedir_informacao. Diga quantos desses 79
+   são compatíveis com mais de um fornecedor.
+
+Na etapa 4, continuam valendo as medições já pedidas: ordem das regras nos 140, quantos
+pedidos mudam de ação por campo desconhecido tratado como compatível, e a distribuição
+das ações nos 8.000 comparada à do gabarito. No relatório, mostre a matriz de confusão,
+o acerto de protocolo e arquivo, a contagem de envios indevidos e a lista dos erros um a
+um, com o motivo.
+
+Plano B com LLM: fica para depois da etapa 6, e muda o desenho do teste. Rodar forçado
+nos 140 mede pouco, porque as regras já resolvem essas frases. Quero um conjunto de
+redação livre: cerca de 60 pedidos do desenvolvimento reescritos com outras palavras,
+mantendo fornecedor, data e valor (eu escrevo parte deles à mão; os demais podem ser
+gerados e ficam marcados como sintéticos). Medir: quantos a extração determinística deixa
+de entender, quantos o LLM recupera, e o custo por mil pedidos. Salvaguardas: o trecho
+apontado pelo LLM precisa existir literalmente no texto, e falha do LLM vira escalar.
+Deixe o provedor configurável por variável de ambiente; eu aviso quando a chave estiver
+no .env.
+
+Registre este prompt como entrada nº 4 do log.
+```
+
+### O que a IA produziu
+- `src/agente/busca.py`: candidatos firmes, com protocolo e fornecedor identificado entre todos
+  os fornecedores compatíveis com o texto. Candidatos incertos: órfãos e pagamentos sem
+  fornecedor, que entram pelo nome do favorecido. Os incertos aumentam a dúvida e nunca são
+  enviados.
+- `src/agente/regras.py`: as regras 1 a 6 e a decisão 1 em código, com a ordem alternativa
+  disponível para medição.
+- `src/agente/resposta.py`: rascunho com modelos fixos e o validador. A reprovação no validador
+  vira escalar genérico.
+- `src/agente/agente.py`: execução de ponta a ponta.
+- `src/avaliacao/avaliar.py`: gera o `predicoes.csv` e o `resultados/avaliacao_dev.md`, com as
+  medições pedidas.
+- `tests/test_decisao.py`: 23 testes. No total, 187 passam.
+- A primeira avaliação deu 128/140. Os 12 erros eram todos do mesmo tipo: o pedido traz valor
+  exato, um pagamento bate e os demais candidatos não têm valor registrado. A IA propôs a regra
+  geral "valor exato confirmado prevalece sobre valor desconhecido" e o resultado foi a 140/140.
+  É uma regra derivada dos erros do desenvolvimento; a conferência final dirá se ela generaliza.
+- A IA também identificou, sem rótulo, um risco de envio indevido: um candidato único que só era
+  compatível porque a data não estava registrada. Era o caso dos pedidos com "ontem", em que
+  nenhum pagamento é de novembro. Foi criada a regra "enviar exige ao menos um campo citado
+  confirmado por valor registrado", que tirou 34 envios nos 8.000 sem mudar o resultado no
+  desenvolvimento.
+
+### Decisão do candidato
+_A preencher._
+
+## Entrada nº 5 — Riscos das regras, commit das etapas 4 a 6 e conferência final
+
+### Prompt
+```
+Aprovo as duas regras (valor exato prevalece sobre valor desconhecido; enviar exige ao
+menos um campo citado confirmado).
+
+Antes da conferência final, nesta ordem:
+1. Meça o risco da regra do valor exato: quantos pares de pagamentos distintos do mesmo
+   fornecedor têm o mesmo valor ao centavo, e em quantos dos 719 envios novos o
+   fornecedor tem algum par assim. Registre nas decisões de arquitetura.
+2. Conte, nos 8.000, os pedidos que hoje viram pedir_informacao apenas porque há um
+   candidato de data desconhecida, quando outro pagamento bate com o dia exato citado.
+   Não crie regra para isso; registre como limitação conhecida, com a contagem.
+3. Faça o commit das etapas 4 a 6 na main, incluindo resultados/predicoes.csv e
+   resultados/avaliacao_dev.md. No texto da avaliação, deixe explícito que os 140/140
+   vieram depois de uma regra criada a partir de 12 erros do próprio conjunto (128/140
+   na primeira rodada).
+
+Só depois do commit, rode uma única vez a avaliação nos 60 da conferência final e faça
+um commit separado com o resultado. Regras para essa rodada:
+- nenhum ajuste de código depois de ver o resultado, nesta sessão;
+- relate a matriz de confusão, o acerto de protocolo e arquivo, os envios indevidos e
+  cada erro com o motivo;
+- junto do resultado, informe o intervalo de confiança para a taxa de envios indevidos
+  com 60 amostras, para eu não apresentar "zero em 60" como risco zero.
+
+Pare depois disso e me mostre o resultado. Registre este prompt como entrada nº 5 do log.
+```
+
+### O que a IA produziu
+- `scripts/verificacao/riscos_regras.py` (saída em `resultados/riscos_regras.json`):
+  - Regra do valor exato: 181 pares de pagamentos distintos do mesmo fornecedor têm o mesmo valor
+    ao centavo, em 39 fornecedores. Dos 719 envios novos, 52 são de fornecedor com algum par assim.
+    Envios errados esperados: cerca de 0,01.
+  - Limitação da data desconhecida: 20 pedidos nos 8.000, nenhum na parte dev. Sem regra nova.
+- `docs/arquitetura.md`: decisões D1 a D8 e a limitação L1.
+- `resultados/avaliacao_dev.md`: nova seção "Origem do resultado" (128/140 na primeira rodada,
+  140/140 depois da regra tirada de 12 erros do próprio conjunto) e o intervalo de confiança de
+  Clopper-Pearson para envios indevidos, também usado no relatório da conferência.
+- Commit das etapas 4 a 6, depois rodada única na conferência final, com commit separado.
+
+### Decisão do candidato
+_A preencher._

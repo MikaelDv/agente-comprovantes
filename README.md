@@ -5,7 +5,7 @@ e-mail), o agente decide entre **enviar**, **pedir_informacao** ou **escalar**, 
 política de 6 regras da base. O desenho erra para o lado seguro: enviar a quem não tem permissão
 é o erro mais grave.
 
-> **Estado:** sessão 3. Etapas 1 e 2 (leitura, normalização e consolidação) e etapa 3 (leitura do conteúdo dos pedidos) implementadas e testadas. Busca de candidatos, regras de decisão e resposta ainda não foram implementadas.
+> **Estado:** sessão 5. Etapas 1 a 6 implementadas e testadas: leitura e consolidação dos comprovantes, leitura dos pedidos, busca de candidatos, regras de decisão, resposta com validador e avaliação na parte de desenvolvimento do gabarito (`resultados/avaliacao_dev.md`). A conferência final (60) ainda não foi rodada. O plano B com LLM ainda não foi implementado.
 
 ## Onde colocar a base
 A base **não é versionada** (repositório público; `data/` está no `.gitignore`). Copie o conteúdo
@@ -45,8 +45,14 @@ python scripts/exploracao/explorar_gabarito.py
 PYTHONPATH=src python scripts/verificacao/cnpj_recuperado.py data/raw
 PYTHONPATH=src python scripts/verificacao/gabarito_dev.py data/interim   # só a parte de desenvolvimento
 PYTHONPATH=src python scripts/verificacao/extracao_dev.py data/raw data/interim   # idem
+PYTHONPATH=src python scripts/verificacao/riscos_regras.py data/raw data/interim resultados/riscos_regras.json
 ```
-_Geração do `predicoes.csv`: etapas seguintes._
+```bash
+# etapas 4 a 6: agente nos 8.000 -> resultados/predicoes.csv; avaliação na parte de desenvolvimento
+cd src && python -m avaliacao.avaliar --base ../data/raw --interim ../data/interim --resultados ../resultados && cd ..
+# (só gera o predicoes.csv, sem avaliar: python -m agente.agente)
+# conferência final (60), rodada uma única vez: acrescentar --conferencia -> resultados/avaliacao_conferencia.md
+```
 
 ### Testes sem a base
 Os testes unitários usam só dados inventados dentro de `tests/` e rodam em qualquer clone.
@@ -75,7 +81,7 @@ _A preencher._
 ## Documentos
 - [Qualidade de dados](docs/qualidade-dados.md)
 - [Log de uso de IA](docs/log-uso-ia.md)
-- Decisões de arquitetura: a criar
+- [Decisões de arquitetura e limitações conhecidas](docs/arquitetura.md)
 - Estimativa de custo: a criar
 
 ## Pendências com a organização
