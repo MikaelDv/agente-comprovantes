@@ -333,7 +333,17 @@ Pare depois disso e me mostre o resultado. Registre este prompt como entrada nº
 - `resultados/avaliacao_dev.md`: nova seção "Origem do resultado" (128/140 na primeira rodada,
   140/140 depois da regra tirada de 12 erros do próprio conjunto) e o intervalo de confiança de
   Clopper-Pearson para envios indevidos, também usado no relatório da conferência.
-- Commit das etapas 4 a 6, depois rodada única na conferência final, com commit separado.
+- Commit das etapas 4 a 6 (`8489558`), depois rodada única na conferência final, com commit
+  separado. Nenhum código foi alterado depois de ver o resultado.
+- Conferência final (`resultados/avaliacao_conferencia.md`):
+  - ações 60/60, protocolos 47/51, arquivos 42/42;
+  - 30 envios, 0 indevidos; IC 95% de 0% a 6,0% por pedido e de 0% a 11,6% por envio;
+  - os 4 erros são listas de pedir_informacao, pelas mesmas causas do dev: candidatos de data
+    desconhecida que o gabarito não lista (os 4 pedidos) e registros sem protocolo cujo protocolo
+    verdadeiro o gabarito conhece (PED-4179 e PED-6330);
+  - o relatório da conferência traz rótulos "(dev)" e "gabarito (parte dev)" nas tabelas de
+    variantes e de distribuição, embora os números sejam dos 60. É defeito de texto do gerador;
+    não foi corrigido nesta sessão, pela regra de não mexer no código depois do resultado.
 
 ### Decisão do candidato
 _A preencher._

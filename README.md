@@ -5,7 +5,7 @@ e-mail), o agente decide entre **enviar**, **pedir_informacao** ou **escalar**, 
 política de 6 regras da base. O desenho erra para o lado seguro: enviar a quem não tem permissão
 é o erro mais grave.
 
-> **Estado:** sessão 5. Etapas 1 a 6 implementadas e testadas: leitura e consolidação dos comprovantes, leitura dos pedidos, busca de candidatos, regras de decisão, resposta com validador e avaliação na parte de desenvolvimento do gabarito (`resultados/avaliacao_dev.md`). A conferência final (60) ainda não foi rodada. O plano B com LLM ainda não foi implementado.
+> **Estado:** sessão 5. Etapas 1 a 6 implementadas e testadas: leitura e consolidação dos comprovantes, leitura dos pedidos, busca de candidatos, regras de decisão, resposta com validador e avaliação na parte de desenvolvimento do gabarito (`resultados/avaliacao_dev.md`). Conferência final (60) rodada uma única vez na sessão 5, sem ajuste depois (`resultados/avaliacao_conferencia.md`). O plano B com LLM ainda não foi implementado.
 
 ## Onde colocar a base
 A base **não é versionada** (repositório público; `data/` está no `.gitignore`). Copie o conteúdo
