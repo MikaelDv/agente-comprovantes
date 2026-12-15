@@ -1,0 +1,41 @@
+id_pedido,origem,transformacoes,texto_reescrito
+PED-7092,sintetico,nome_sem_ancora|valor_numerico|dia_por_extenso,"Litoral Serviços Ltda: preciso do recibo no dia seis de agosto, R$ 7.167,18."
+PED-6000,sintetico,folha_sinonimo|valor_por_extenso|mes_mantido,"Me salva com uma coisa? É sobre remuneração da equipe, no valor de um milhão quinhentos e setenta e dois mil duzentos e oitenta e um reais e três centavos lá em outubro; preciso do documento."
+PED-1858,sintetico,mencao_original|valor_aproximado_por_extenso|dia_por_extenso,"Olá, Savna Soluções S.A.: preciso do recibo no dia catorze de janeiro, uns mil e quatrocentos reais."
+PED-5617,sintetico,nome_sem_ancora,"Olá, Maré Treinamentos EPP: preciso do recibo."
+PED-2172,sintetico,nome_minusculo|nome_sem_ancora|mes_mantido,"Olá, vanguarda serviços me: preciso do recibo lá em agosto."
+PED-1716,sintetico,nome_sem_ancora,Me salva com uma coisa? É sobre Litoral Sistemas S.A.; preciso do documento.
+PED-1120,sintetico,nome_sem_ancora|valor_por_extenso|dia_por_extenso|forma_sinonimo,"Alguém consegue achar o papel que comprova o que pagamos a Cometa Telecom ME no dia onze de maio, no valor de vinte e um mil trezentos e vinte e cinco reais e cinquenta e cinco centavos pela chave pix?"
+PED-6465,sintetico,folha_sinonimo|valor_numerico|mes_mantido,"Gente, salários do pessoal: preciso do recibo lá em setembro, R$ 1.254.723,42."
+PED-2019,sintetico,mencao_original|mes_mantido,Alguém consegue achar o papel que comprova o que pagamos a Oásis Materiais lá em outubro?
+PED-1272,sintetico,folha_sinonimo|valor_numerico|mes_mantido,"Pessoal, remuneração da equipe: preciso do recibo lá em julho, R$ 1.292.830,71."
+PED-4426,sintetico,nome_sem_ancora|valor_numerico,"Alguém consegue achar o papel que comprova o que pagamos a Pulsar Treinamentos ME, R$ 6.953,61?"
+PED-1305,sintetico,nome_minusculo|nome_sem_ancora|valor_por_extenso|dia_por_extenso|forma_sinonimo,"Pessoal, tenho que juntar na auditoria a prova do repasse a alvorada tecnologia ltda, no valor de dez mil setecentos e oitenta e seis reais e sessenta e quatro centavos no dia vinte e dois de julho pelo código de barras."
+PED-6136,sintetico,nome_sem_ancora|mes_mantido,"Olá, Safira Assessoria S.A.: preciso do recibo lá em abril."
+PED-6696,sintetico,nome_sem_ancora,Me salva com uma coisa? É sobre Tupã Telecom S.A.; preciso do documento.
+PED-2146,sintetico,nome_sem_ancora|mes_mantido,Me salva com uma coisa? É sobre Âmbar Tecnologia Ltda lá em agosto; preciso do documento.
+PED-3003,sintetico,mencao_original|mes_mantido,"Pessoal, Faróis Manutenção: preciso do recibo lá em outubro."
+PED-6639,sintetico,nome_sem_ancora|valor_numerico|mes_mantido,"Me salva com uma coisa? É sobre Costa & Carvalho Transportes ME, R$ 44.001,05 lá em abril; preciso do documento."
+PED-6768,sintetico,nome_sem_ancora|valor_por_extenso|mes_mantido,"Gente, Jacarandá Engenharia Ltda: preciso do recibo lá em outubro, no valor de quarenta e oito mil e quarenta e cinco reais e oitenta e dois centavos."
+PED-6712,sintetico,nome_sem_ancora|valor_numerico|dia_por_extenso|forma_sinonimo,"Alguém consegue achar o papel que comprova o que pagamos a Orbital Logística EPP no dia dezenove de maio, R$ 5.070,47 pela chave pix?"
+PED-0809,sintetico,folha_sinonimo|valor_por_extenso|mes_mantido,"Me salva com uma coisa? É sobre remuneração da equipe, no valor de um milhão quinhentos e setenta e dois mil duzentos e oitenta e um reais e três centavos lá em outubro; preciso do documento."
+PED-4454,sintetico,mencao_original|valor_aproximado_por_extenso|dia_numerico,"Gente, tenho que juntar na auditoria a prova do repasse a Vangarda Treinamentos Ltda, uns seis mil e trezentos reais em 10/03."
+PED-0471,sintetico,nome_minusculo|nome_sem_ancora,"Olá, litoral telecom me: preciso do recibo."
+PED-1509,sintetico,nome_minusculo|nome_sem_ancora,Me salva com uma coisa? É sobre ribeiro & macedo tecnologia epp; preciso do documento.
+PED-4988,sintetico,nome_minusculo|nome_sem_ancora|mes_mantido,Alguém consegue achar o papel que comprova o que pagamos a atlântico consultoria s.a. lá em fevereiro?
+PED-3361,sintetico,nome_sem_ancora|valor_por_extenso,"Alguém consegue achar o papel que comprova o que pagamos a Serra Engenharia S.A., no valor de treze mil seiscentos e noventa e oito reais e setenta e um centavos?"
+PED-7674,sintetico,mencao_original|mes_mantido,"Gente, tenho que juntar na auditoria a prova do repasse a Ondas Engenharia lá em outubro."
+PED-0522,sintetico,nome_sem_ancora|valor_por_extenso|mes_mantido,"Olá, tenho que juntar na auditoria a prova do repasse a Pulsar Materiais Ltda, no valor de três mil novecentos e vinte e cinco reais e quarenta e sete centavos lá em setembro."
+PED-3999,sintetico,nome_sem_ancora|valor_por_extenso|dia_por_extenso,"Tenho que juntar na auditoria a prova do repasse a Fontes & Carvalho Transportes Ltda, no valor de oito mil e um reais e trinta e quatro centavos no dia dezesseis de junho."
+PED-2169,sintetico,nome_sem_ancora|valor_por_extenso,"Pessoal, Moura & Pinheiro Tecnologia S.A.: preciso do recibo, no valor de mil seiscentos e sessenta e quatro reais e cinquenta e três centavos."
+PED-2211,sintetico,nome_minusculo|nome_sem_ancora|valor_por_extenso,"Gente, tenho que juntar na auditoria a prova do repasse a mirante gráfica s.a., no valor de dezoito mil e quinhentos reais e sessenta e oito centavos."
+PED-4235,sintetico,nome_minusculo|nome_sem_ancora|mes_mantido,"Gente, tenho que juntar na auditoria a prova do repasse a orbital soluções s.a. lá em fevereiro."
+PED-6111,sintetico,nome_sem_ancora|mes_mantido,Alguém consegue achar o papel que comprova o que pagamos a Compasso Consultoria Ltda lá em junho?
+PED-7143,sintetico,nome_minusculo|nome_sem_ancora|mes_mantido,"Olá, tenho que juntar na auditoria a prova do repasse a raiz suprimentos me lá em julho."
+PED-7971,sintetico,nome_minusculo|nome_sem_ancora|valor_por_extenso|dia_por_extenso|forma_sinonimo,"Pessoal, tenho que juntar na auditoria a prova do repasse a cedro produções s.a., no valor de sete mil quinhentos e um reais e doze centavos no dia onze de maio por transferência bancária."
+PED-4600,sintetico,nome_minusculo|nome_sem_ancora|valor_por_extenso|dia_numerico|forma_sinonimo,"Gente, tenho que juntar na auditoria a prova do repasse a safira engenharia me, no valor de dois mil quatrocentos e quarenta e sete reais e noventa centavos em 02/04 por transferência bancária."
+PED-2006,sintetico,folha_sinonimo|valor_por_extenso|mes_mantido,"Alguém consegue achar o papel que comprova o que pagamos a salários do pessoal lá em outubro, no valor de um milhão quinhentos e setenta e dois mil duzentos e oitenta e um reais e três centavos?"
+PED-0882,sintetico,nome_sem_ancora|valor_por_extenso,"Alguém consegue achar o papel que comprova o que pagamos a Orbital Manutenção Ltda, no valor de vinte e quatro mil trezentos e oitenta e oito reais e quarenta e três centavos?"
+PED-5024,sintetico,nome_sem_ancora|valor_por_extenso,"Me salva com uma coisa? É sobre Savana Telecom ME, no valor de oito mil quatrocentos e noventa reais e sessenta e seis centavos; preciso do documento."
+PED-1402,sintetico,nome_minusculo|nome_sem_ancora|valor_numerico|dia_por_extenso|forma_mantida,"Pessoal, alvorada construções me: preciso do recibo via ted no dia doze de maio, R$ 3.820,18."
+PED-3533,sintetico,nome_sem_ancora,"Pessoal, Colmeia Consultoria Ltda: preciso do recibo."
