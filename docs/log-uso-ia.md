@@ -387,3 +387,31 @@ Registre este prompt como entrada nº 6 do log.
   tabelas de variantes e de distribuição. O gerador (`src/avaliacao/avaliar.py`) passou a usar o
   nome da parte avaliada, e o `resultados/avaliacao_conferencia.md` foi corrigido à mão, com nota.
   A conferência não foi rodada de novo; números e predições não mudaram.
+- **Conjunto de redação livre** (commit `e1bbcdc`):
+  - 20 pedidos do dev, 2 por combinação de ação e canal mais 2 de enviar, numa planilha em
+    `data/redacao_livre/` (fora do git), com o texto original e a coluna vazia;
+  - 40 outros reescritos por regra, marcados como sintéticos, em `conjuntos/redacao_livre.csv`,
+    só com id e texto reescrito.
+- **Plano B** (commit `b215e1d`):
+  - testado com cliente simulado, com provedor, modelo e esforço por variável de ambiente;
+  - salvaguardas em código: trecho literal, conferência de dígitos, extenso e data, fornecedor só
+    pelo cadastro;
+  - falha do LLM vira escalar, e campo não conferido impede o envio;
+  - sem o plano B, as predições dos 8.000 não mudam (conferido byte a byte).
+- **Rodada só determinística do conjunto de redação livre:**
+  - 22 de 40 pedidos com algum campo não entendido, todos detectados pelo gatilho;
+  - 0 envios indevidos;
+  - o gatilho dispara em 0 dos 8.000 pedidos originais.
+- **Achado:** um valor seguido de vírgula (`100,00, por`) não é lido. Não ocorre nos 8.000;
+  registrado como L4, sem correção.
+- **Documentos finais:**
+  - README;
+  - `docs/qualidade-dados.md`, com o resumo por defeito em tabela;
+  - `docs/arquitetura.md`, reescrito para leitura curta;
+  - `docs/custo.md`, com a projeção e os números que dependem do plano B marcados.
+  - O `resultados/avaliacao_dev.md` recebeu o mesmo ajuste de rótulo do gerador ("gabarito (dev)").
+    Só texto.
+- Nenhuma chamada real a LLM foi feita.
+
+### Decisão do candidato
+_A preencher._

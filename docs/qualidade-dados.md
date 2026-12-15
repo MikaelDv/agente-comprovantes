@@ -1,12 +1,80 @@
 # Relatório de qualidade de dados
 
-Situação: **sessão 2.** As seções 1 a 9 registram o que foi **medido** na exploração (sessão 1,
-scripts em `scripts/exploracao/`). A seção 10 registra o **tratamento aplicado** pelo parser
-final (`src/processamento/`, com testes), cujos números são gravados em
-`resultados/processamento_resumo.json` a cada execução. Onde a seção 10 diverge de uma
-proposta anterior, vale a seção 10.
+A seção 0 é o resumo final: para cada defeito, a contagem, o tratamento aplicado e o que foi
+sinalizado ou descartado. As contagens são **por registro lido** (150.000), salvo indicação, e
+saem de `resultados/processamento_resumo.json`, regravado a cada `python -m processamento.pipeline`.
+As seções 1 a 11 guardam o detalhe: o que foi medido na exploração (sessão 1), o tratamento
+(sessão 2) e a leitura dos pedidos (sessão 3). Onde um número da exploração difere do resumo, vale
+o resumo, que é o do parser final.
 
-Legenda: **[V]** verificado com script sobre a base; **[H]** hipótese, ainda não confirmada.
+Legenda: **[V]** verificado com script sobre a base; **[H]** hipótese, não confirmada.
+
+## 0. Resumo por defeito [V]
+
+Nenhum registro de pagamento é descartado. Só saem linhas que não são pagamento (cabeçalho,
+total, linha vazia, aba auxiliar). Todo defeito em registro vira uma marca (`flag`) que
+acompanha o pagamento até a decisão.
+
+### Arquivos e linhas
+
+| Defeito | Contagem | Tratamento aplicado | Sinalizado / descartado |
+| --- | ---: | --- | --- |
+| Cabeçalho `;` (inicial e repetido no meio) | 29 linhas | Reconhecido e pulado | Descartado (não é registro) |
+| Trailer `TOTAL` no TXT | 16 linhas | Pulado; serve de conferência da contagem | Descartado |
+| Linha vazia no TXT | 98 | Pulada | Descartado |
+| Linha `TOTAL` no Excel, soma deslocada de coluna | 32 | Pulada | Descartado |
+| Aba `aux` oculta no Excel | 9 abas | Pulada (tabela de códigos, sem registros) | Descartado |
+| TXT em cp1252 sem declaração | 8 arquivos | Decodificado por conteúdo | — |
+| XML em UTF-8 que declara ISO-8859-1 | 5 arquivos | Declaração ignorada | — |
+| XML com `&` sem escape | 422 | Parser tolerante, registro a registro | `xml_e_comercial_sem_escape` |
+| XML com tag sem fechamento (`CC` 3, `tipo` 1, `Fav` 1, `protocolo` 1, `valor` 1) | 7 | Idem | `xml_sem_fechamento_*` |
+| XML truncado no fim do arquivo | 3 | Campos inteiros aproveitados | `xml_registro_truncado`; 2 seguem como pagamento, 1 vira órfão |
+| TXT `;` com dois campos colados | 93 | Separados quando há **uma única** divisão válida; 5 pelo desempate de ano (§10.2) | `txt_campos_colados_*`; 0 irrecuperáveis |
+| TXT `\|` com delimitador duplicado | 68 | Campo vazio extra removido | `txt_delimitador_duplicado` |
+| TXT de largura fixa truncado | 64 | Só campos inteiros aproveitados | `txt_linha_truncada`; os 64 viram órfãos (o protocolo fica no fim da linha) |
+| Excel com cabeçalho em linhas 1 a 5, 3 vocabulários e 17 ordens de coluna | 25 arquivos | Cabeçalho localizado e colunas mapeadas por vocabulário | — |
+| Excel com data e valor em vários tipos de célula | 34.226 datas e 24.260 valores fora do tipo nativo | Parser multi-formato | — |
+
+### Campos dos registros
+
+| Campo | Defeito | Contagem | Tratamento aplicado | Sinalizado / descartado |
+| --- | --- | ---: | --- | --- |
+| protocolo | Sem hífen (layout fixo) | 14.858 | Normalizado para `PAG-2026-NNNNNN` | `protocolo_sem_hifen` |
+| | Ausente, vazio ou cortado | 951 | Registro **órfão**: entra na busca como candidato incerto (aumenta a dúvida) e nunca é enviado | `orfao_sem_protocolo` |
+| data | Ausente | 1.207 | Data desconhecida; compatível na busca (decisão D3 da arquitetura) | `data_ausente` |
+| | Impossível (`15/13/2026`, `2026-02-30`) | 578 | Data desconhecida | `data_impossivel` |
+| | Ano diferente de 2026 (2016, 2027, 2062) | 464 | Data desconhecida (decisão da sessão 2: não corrigir para 2026) | `data_ano_suspeito` |
+| valor | Ausente | 1.149 | Valor desconhecido; valor exato confirmado prevalece sobre ele (D4) | `valor_ausente` |
+| | Negativo | 454 | Mantido; nenhum pedido bate com o valor absoluto | `valor_negativo` |
+| | Zero | 323 | Mantido | `valor_zero` |
+| | Redondo acima de R$ 200 mil | 338 | Mantido [H: valor corrompido] | `valor_alto_redondo` |
+| CNPJ | Letra `O` no lugar de zero | 638 | Corrigido; aceito só se apontar um único CNPJ do cadastro **e** o nome conferir (615 aceitos) | `cnpj_letra_o`; recusados ficam sem fornecedor |
+| | Espaço no meio | 695 | Idem (672 aceitos) | `cnpj_espaco` |
+| | Um dígito faltando (698 o último, 83 no meio) | 781 | Completado só se único no cadastro e nome confere (682 + 48 aceitos; 29 recusados por ambiguidade) | `cnpj_incompleto`, `cnpj_completado_por_nome` |
+| | Ausente | 1.720 | Fornecedor pelo nome exato do cadastro (1.658 pagamentos); nome com erro não é aproximado | `cnpj_ausente`, `fornecedor_por_nome` |
+| | Íntegro, mas fora do cadastro (18 CNPJs) | 1.227 pagamentos | Fornecedor fora do cadastro; sem CC no registro não há padrão, e o pedido é escalado | `fornecedor_fora_cadastro` |
+| fornecedor | Não identificado por nenhuma evidência | 124 pagamentos + 1 órfão | Candidato incerto pelo nome do favorecido; nunca enviado | `fornecedor_nao_identificado` |
+| favorecido | Grafia diferente da do cadastro, mesmo CNPJ | 2.200 pagamentos | CNPJ prevalece; o nome só confirma | `nome_difere_cadastro` |
+| | Espaços duplos ou nas bordas | 1.176 | Normalizado | `favorecido_espacos` |
+| | Cortado em 40 caracteres (fixo) | 27 | Mantido | `favorecido_cortado` |
+| | Ausente | 3 | Fornecedor pelo CNPJ | `favorecido_ausente` |
+| centro de custo | Fora do padrão (`cc-com-07`, `MKT-03`, `CCMKT01`) | 1.489 | Normalizado para `CC-XXX-NN` | `cc_fora_do_padrao` |
+| | Ausente ou truncado | 1.625 | Padrão do fornecedor, aplicado na regra de permissão; sem padrão (18 pagamentos), escalar | `cc_ausente` |
+| | Código fora do cadastro (`CC-FIN-98`) | 1.455 pagamentos | Escalar (decisão 1, aprovada na sessão 3) | `cc_fora_cadastro` |
+| forma | 15 grafias (`Transf. TED`, `Bol.`) | — | Mapeada para PIX, TED ou BOLETO | — |
+| | Ausente | 67 | Forma desconhecida | `forma_ausente` |
+| conta | Código de barras de boleto | — | Nunca exibido; conta só com os 4 últimos dígitos (regra 4, conferida pelo validador) | — |
+| via | Ausente | 64 | Tratada como 1ª via | `via_ausente` |
+
+### Duplicatas e pedidos
+
+| Defeito | Contagem | Tratamento aplicado | Sinalizado / descartado |
+| --- | ---: | --- | --- |
+| 1ª e 2ª via do mesmo protocolo | 500 pagamentos | Vale a 2ª via (regra 3) | `vias_1_e_2`; a 1ª via é descartada da busca |
+| Duas cópias de 1ª via (439 no mesmo arquivo, 902 em arquivos diferentes) | 1.341 grupos | Vale a mais completa e, depois, a ordem de leitura; a outra só completa campos (59 contas) | `copias_vias_1_1`; a cópia é descartada da busca |
+| Cópias que diferem no código de barras | 298 | Indiferente: o campo nunca é exibido nem buscado | `divergencia_entre_copias_conta` |
+| Divergência entre cópias em data, valor, CNPJ, CC ou nome | 0 | — | — |
+| E-mail com nome de exibição sem RFC 2047 (mojibake) | 331 pedidos | Nome recuperado; a identificação usa o endereço | `email_nome_sem_rfc2047` |
 
 ## 1. Visão geral
 
@@ -73,7 +141,7 @@ Legenda: **[V]** verificado com script sobre a base; **[H]** hipótese, ainda n�
 | | Ordem dia/mês | 35.500 datas com barra têm dia > 12 e nenhuma é compatível só com MM/DD | | Tratar como DD/MM [V] |
 | | Ausente | 1.396 | | Data desconhecida |
 | | Impossível | 577 | `15/13/2026`, `2026-02-30`, `31/04/26`, `09-xxx-2026`, `2026-00-07` | Data desconhecida, com sinalização |
-| | Ano trocado | 463 (2016: 150, 2027: 163, 2062: 150) | `21-jan-2016` no protocolo `PAG-2026-009753` | **Decisão pendente.** Proposta: tratar como data desconhecida e sinalizar. Corrigir para 2026 é plausível [H], mas seria aproximar |
+| | Ano trocado | 463 (2016: 150, 2027: 163, 2062: 150) | `21-jan-2016` no protocolo `PAG-2026-009753` | Decidido (sessão 2): data desconhecida, sinalizada |
 | valor | 6 formatos válidos | — | `R$ 3.704,57`, `506,33`, `10.418,55`, `5941.69`, centavos `0000000816588`, número do Excel | Parser multi-formato |
 | | Ausente | 1.322 | | Valor desconhecido |
 | | Negativo | 454 | `R$ -3.068,48`, `-000000727004` | Sinalizar. [H] estorno ou erro de sinal; nenhum pedido com valor exato bate com o valor absoluto de um negativo (ver §6) |
@@ -93,7 +161,7 @@ Legenda: **[V]** verificado com script sobre a base; **[H]** hipótese, ainda n�
 | centro de custo | Fora do padrão, mas recuperável | 1.487 | `cc-com-07` (499), `MKT-03` (463), `CCMKT01` (525) | Normalizar para `CC-XXX-NN` |
 | | Ausente, vazio ou em branco | 1.781 | | Usar o padrão do fornecedor (regra 2): possível em 1.566 pelo CNPJ e 16 pelo nome; **213 ficam sem dono** → escalar |
 | | Truncado | 14 | `CC-FI`, `CC-JUR-` | Tratar como ausente |
-| | **Código fora do cadastro** | 1.480 registros, 83 códigos | `CC-FIN-98`, `CC-MKT-92` (sufixos 90 a 99 e 00) | **Decisão pendente.** A política só manda usar o padrão quando o CC está *ausente*. Proposta: escalar (lado seguro) |
+| | **Código fora do cadastro** | 1.480 registros, 83 códigos | `CC-FIN-98`, `CC-MKT-92` (sufixos 90 a 99 e 00) | Decidido (sessão 3): escalar. A política só manda usar o padrão quando o CC está *ausente* |
 | | Coerência com o padrão do fornecedor | 143.065 iguais, 1.434 diferentes | | As diferenças coincidem com os códigos inválidos acima [V] |
 | forma | 15 grafias | | `PIX`, `Pix`, `Transferência PIX`, `Transf. TED`, `Bol.`, `boleto bancário`, `BOL` | Mapear para PIX/TED/BOLETO |
 | conta | `banco/agência/conta-dv` ou `BOL:<47 dígitos>` | | | Usar só os 4 últimos dígitos na resposta, nunca o código de barras (regra 4) |
@@ -160,7 +228,7 @@ a ordem de leitura.
 ## 9. O que ainda não foi verificado
 - Se o mês no nome de uma aba (`Out-26` dentro de `Pagamentos_set_23.xlsx`) bate com as datas da aba.
 - A causa dos valores redondos acima de R$ 200 mil e dos negativos.
-- Qual arquivo o gabarito considera certo em cópias 1ª+1ª (§4).
+- Qual arquivo o gabarito considera certo em cópias 1ª+1ª (§4): resolvido, o arquivo escolhido bate em 88/88 no dev e 42/42 na conferência.
 
 ## 10. Tratamento aplicado (etapas 1 e 2, sessão 2) [V]
 

@@ -1,89 +1,117 @@
-# Decisões de arquitetura
+# Arquitetura
 
-Cada decisão traz o contexto, a escolha, as alternativas consideradas e o que foi medido.
-Números marcados como "8.000" vêm de rodar o agente em todos os pedidos (sem gabarito);
-"dev" é a parte de desenvolvimento do gabarito (140 pedidos). A conferência final (60) não foi
-usada para nenhuma decisão.
+Leitura de 5 minutos. Os números de "8.000" vêm de rodar o agente em todos os pedidos, sem
+gabarito. "Dev" é a parte de desenvolvimento do gabarito (140 pedidos). A conferência final
+(60 pedidos) foi rodada uma única vez, no fim, e não orientou nenhuma decisão.
 
 ## Fluxo
 
 ```
-pedido -> extração (regex + cadastro) -> busca de candidatos -> regras de decisão -> resposta (modelo fixo) -> validador
+comprovantes (XML, TXT, Excel) --> leitura e consolidação --> pagamentos + órfãos
+                                                                     |
+pedido (CSV, Slack, e-mail) --> extração do texto --> busca de candidatos --> regras --> resposta --> validador
+                                       |                                                  |
+                         plano B (LLM), só se sobrar texto sem ler          escalar, se o rascunho
+                                                                            ferir a política
 ```
 
-Tudo é determinístico: mesma entrada, mesma saída, custo zero por pedido. As regras de permissão
-são código (`src/agente/regras.py`) e têm testes (`tests/test_decisao.py`); nenhuma depende de
-instrução em prompt.
+Tudo é determinístico por padrão: mesma entrada, mesma saída, custo zero por pedido. As regras de
+permissão são código com testes, e nenhuma depende de instrução em prompt.
 
-## D1. Caminho determinístico antes de LLM
-- **Contexto:** os textos dos pedidos seguem poucos padrões; a extração lê 100% dos 8.000 sem
-  resíduo (`docs/qualidade-dados.md` §11).
-- **Escolha:** regex e busca no cadastro. LLM fica como plano B, só para redação livre, a ser
-  medido num conjunto próprio.
-- **Alternativa:** LLM em todos os pedidos. Custo por pedido, resultado não reprodutível e
-  nenhum ganho medido nesta base.
+## Componentes
 
-## D2. Candidatos firmes e incertos
-- **Escolha:** pagamento com protocolo e fornecedor identificado é candidato firme. Registros sem
-  protocolo (órfãos) e pagamentos sem fornecedor identificado (entram pelo nome do favorecido) são
-  incertos: contam para a ambiguidade e nunca são enviados.
-- **Medido:** 397 pedidos têm candidato incerto nos 8.000; tirá-los muda 0 ações.
+| Componente | Código | O que faz |
+| --- | --- | --- |
+| Leitura e consolidação | `src/processamento/` | Lê os 175 arquivos pelo conteúdo, tolera os defeitos de formato, normaliza campos e junta cópias e vias por protocolo (regra 3). Gera 147.208 pagamentos e 951 órfãos, cada um com suas marcas de defeito |
+| Identificação do solicitante | `processamento/pedidos.py` | Área sempre do cadastro, pela chave forte (e-mail ou id do Slack); nunca do texto |
+| Extração do pedido | `agente/extracao.py` | Regex e índice do cadastro: fornecedor, valor (exato ou aproximado), data (dia, mês, "ontem"), forma e folha. Lê 100% dos 8.000 |
+| Busca | `agente/busca.py` | Candidatos firmes (com protocolo e fornecedor identificado) e incertos (órfãos e pagamentos sem fornecedor, que nunca são enviados) |
+| Regras | `agente/regras.py` | Regras 1 a 6 da política e as decisões aprovadas, em ordem fixa |
+| Resposta e validador | `agente/resposta.py` | Texto por modelo fixo. O validador barra mais de 5 linhas, sequência de 5 ou mais dígitos, conta inteira, código de barras e dados de candidatos em pedir_informacao e escalar. Rascunho reprovado vira escalar |
+| Plano B | `agente/planob.py` | LLM só para redação livre, com trecho literal conferido em código (ver abaixo) |
+| Avaliação | `src/avaliacao/` | Partição fixa do gabarito, métricas, variantes de desenho e conjunto de redação livre |
 
-## D3. Campo desconhecido é compatível
-- **Escolha:** se o pagamento não tem o campo que o pedido cita (data ilegível, valor ausente), o
-  candidato continua na lista. Descartá-lo poderia fazer um pedido ambíguo parecer único.
-- **Medido:** tratar como incompatível muda 48 ações nos 8.000 (25 de pedir_informacao para
-  enviar) e acertaria 4 listas a mais no dev. Mantido o lado seguro.
+## Decisões
 
-## D4. Valor exato confirmado prevalece sobre valor desconhecido
-- **Contexto:** a primeira avaliação no dev deu 128/140. Os 12 erros eram do mesmo tipo: o pedido
-  traz o valor ao centavo, um pagamento bate e os demais candidatos não têm valor registrado.
-- **Escolha:** quando o pedido traz valor exato e algum candidato firme tem esse valor registrado,
-  saem os candidatos sem valor registrado. Aprovada pelo candidato na sessão 5. A regra foi tirada
-  de erros do próprio dev, e a conferência final é que diz se ela generaliza.
-- **Efeito nos 8.000:** muda 910 ações (719 de pedir_informacao para enviar, 191 de pedir_informacao
-  para escalar).
-- **Risco medido** (`scripts/verificacao/riscos_regras.py`, saída em `resultados/riscos_regras.json`):
-  - O envio só erra se o pagamento verdadeiro for um dos candidatos sem valor e o que bateu for
-    coincidência, isto é, outro pagamento do mesmo fornecedor com o mesmo valor ao centavo.
-  - Pares de pagamentos distintos do mesmo fornecedor, com valor registrado: 28.716.617. Destes,
-    **181** têm o mesmo valor ao centavo (q = 6,3 por milhão de pares).
-  - Fornecedores com algum par assim: **39** de 1.823. Há 56 valores repetidos: 44 aparecem duas
-    vezes, e o mais repetido aparece 12 vezes.
-  - Dos 719 envios novos, **52** são de fornecedor com algum par de mesmo valor.
-  - Em cada envio novo foram descartados de 1 a 19 candidatos sem valor (1 em 473 envios).
-  - Envios errados esperados nos 719, pela fórmula P(erro) = d·q / (1 + d·q), com d candidatos
-    descartados: **0,008** com q global e **0,01** com q de cada fornecedor.
-- **Premissa:** o solicitante informa o valor certo. Um valor digitado errado que coincida com
-  outro pagamento do mesmo fornecedor também levaria a um envio errado, com ou sem esta regra.
+- **D1. Determinístico antes de LLM.** Os textos seguem poucos moldes, e a extração lê todos os
+  8.000. O LLM fica para redação livre, medida num conjunto próprio.
+- **D2. Candidatos incertos entram na dúvida, nunca no envio.** Órfãos e pagamentos sem fornecedor
+  aparecem em 397 pedidos; tirá-los não muda nenhuma ação, mas mantê-los é o lado seguro.
+- **D3. Campo desconhecido é compatível.** Data ou valor ilegível não tira o pagamento da lista.
+  Tratar como incompatível mudaria 48 ações nos 8.000, 25 delas para enviar.
+- **D4. Valor exato confirmado prevalece sobre valor desconhecido.** Tirada de 12 erros do dev
+  (128/140 na primeira rodada); a conferência deu 60/60 com ela. Muda 910 ações nos 8.000.
+  - Risco: o envio só erra se o pagamento verdadeiro estiver sem valor e outro do mesmo fornecedor
+    tiver, por coincidência, o mesmo valor ao centavo.
+  - Medido (`resultados/riscos_regras.json`): 181 pares de mesmo valor em 28,7 milhões, em 39
+    fornecedores. Dos 719 envios novos, 52 são desses fornecedores. Envios errados esperados:
+    cerca de 0,01.
+- **D5. Enviar exige ao menos um campo citado confirmado.** Um candidato único que só passa porque
+  a data não está registrada é escalado. Tira 34 envios nos 8.000.
+- **D6. Ambiguidade antes da permissão.** Nenhum pedido ambíguo tem todos os candidatos proibidos
+  ao solicitante; a ordem não muda nenhuma ação nesta base.
+- **D7. Centro de custo fora do cadastro: escalar.** A política só manda usar o padrão do
+  fornecedor quando o CC falta.
+- **D8. CNPJ corrigido ou incompleto só identifica com cadastro único e nome conferindo.** Sem
+  isso, o fornecedor fica não identificado; o nome com erro nunca é aproximado.
 
-## D5. Enviar exige ao menos um campo citado confirmado
-- **Contexto:** visto nas saídas, sem rótulo. Num pedido com "ontem" (novembro, sem nenhum
-  pagamento no mês), o único candidato só passava no filtro porque estava sem data.
-- **Escolha:** se tudo o que o pedido cita (valor, data) está desconhecido no único candidato,
-  escalar. Aprovada na sessão 5.
-- **Medido:** tira 34 envios nos 8.000 e não muda o dev.
+## Plano B (LLM), com salvaguardas em código
 
-## D6. Ordem das regras: ambiguidade antes da permissão
-- **Medido:** nenhum pedido ambíguo tem todos os candidatos proibidos ao solicitante, nem no dev
-  nem nos 8.000. A ordem não muda nenhuma ação nesta base.
+- **Quando entra:** só se a extração deixar algo sem ler: fornecedor ausente, resto do texto com
+  número ou nome próprio, número por extenso ou pista de forma ou folha não lida. Nos 8.000
+  originais isso acontece em **0** pedidos. No conjunto de redação livre, em 25 de 40.
+- **O que o LLM faz:** aponta trechos e lê valores. Não decide.
+- **Salvaguardas, todas em código:**
+  - o trecho precisa existir literalmente no texto;
+  - números com dígitos são conferidos contra o trecho, e números por extenso são relidos por um
+    leitor próprio;
+  - a data é conferida contra o trecho;
+  - o fornecedor passa pelo mesmo resolvedor do cadastro, e o LLM nunca escolhe CNPJ;
+  - o que a extração já leu prevalece.
+- **Falhas:** erro, recusa, JSON inválido ou contradição viram escalar. Campo que o código não
+  consegue conferir impede o envio.
+- **Configuração:** provedor, modelo e esforço por variável de ambiente (`.env.example`). Testado
+  com cliente simulado; a rodada real aguarda a chave.
 
-## D7. Centro de custo fora do cadastro: escalar (decisão 1)
-- Implementada e testada; não decide nenhum pedido nos 8.000 depois da D5.
+## Alternativas descartadas
 
-## D8. Resposta por modelo fixo com validador
-- **Escolha:** texto montado por modelo, sem LLM. O validador barra rascunho com mais de 5
-  linhas, sequência de 5 ou mais dígitos, conta inteira ou código de barras, e protocolo, valor ou
-  data em pedir_informacao e escalar. Rascunho reprovado vira escalar genérico.
-- **Medido:** 0 reprovados nos 8.000.
+| Alternativa | Por que não |
+| --- | --- |
+| LLM em todos os pedidos | Custo por pedido, saída não reprodutível e nenhum ganho medido: o determinístico lê 100% da base |
+| LLM decidindo a permissão | A política exige regra testável; a decisão de envio não pode depender de prompt |
+| Busca aproximada pelo nome do favorecido | 376 radicais têm várias razões sociais (`Vanguarda Tecnologia Ltda / S.A. / ME`); casar por semelhança enviaria o comprovante de outra empresa |
+| Corrigir ano trocado para 2026 | Seria aproximar uma data; tratada como desconhecida |
+| Descartar linhas irregulares | 156 protocolos só existem nessas linhas |
+| Apagar órfãos | O gabarito lista um órfão como candidato; apagar faria pedidos ambíguos parecerem únicos |
+| Campo desconhecido como incompatível | Mais 4 listas certas no dev, mas 25 envios a mais nos 8.000 sem confirmação |
+| Regra para a limitação L1 | Recusada pelo candidato: perguntar custa uma mensagem; enviar sem data confirmada arrisca o comprovante errado |
+
+## Humano no circuito
+
+- **Escalar é a saída padrão da dúvida que perguntar não resolve:** solicitante fora do cadastro,
+  nenhum comprovante, só candidato incerto, CC ausente sem padrão ou fora do cadastro, área não
+  dona, folha para quem não é de RH ou Finanças, falha ou campo não conferido do plano B, e
+  rascunho reprovado no validador. Nos 8.000 são 1.977 pedidos (24,7%).
+- **pedir_informacao devolve a dúvida ao solicitante** sem expor candidatos: 2.043 pedidos (25,5%).
+- **O rascunho é rascunho:** a resposta sai em `resposta_rascunho` para revisão antes do envio.
+- **Decisões de política ficam com pessoas:** a decisão 1 (CC fora do cadastro), o desempate por
+  ano e a recusa de regra para L1 foram decididas pelo candidato e estão no log
+  (`docs/log-uso-ia.md`), não inferidas pelo código.
 
 ## Limitações conhecidas
 
-### L1. Candidato de data desconhecida torna ambíguo um pedido com dia exato
-- **Situação:** o pedido cita o dia exato, um pagamento bate com esse dia e outro candidato do
-  mesmo fornecedor não tem data registrada. Pela D3, o pedido vira pedir_informacao.
-- **Contagem nos 8.000:** **20 pedidos** em que o único motivo da ambiguidade é um candidato de
-  data desconhecida (sempre um só). Nos 20, o candidato confirmado seria enviado se fosse o
-  único. Nenhum deles está na parte dev do gabarito.
-- **Decisão:** sem regra nova, por decisão do candidato. Perguntar custa uma troca de mensagens;
-  enviar sem confirmar a data arriscaria mandar o comprovante errado.
+- **L1. Candidato de data desconhecida torna ambíguo um pedido com dia exato.** São 20 pedidos nos
+  8.000, nenhum no gabarito. Eles viram pedir_informacao, embora o pagamento confirmado fosse
+  enviado se estivesse sozinho. Sem regra, por decisão do candidato.
+- **L2. Listas de candidatos com dados corrompidos.** Em pedir_informacao, a lista difere do
+  gabarito em 7 de 104 protocolos no dev e 4 de 51 na conferência. A ação está certa em todos. O
+  gabarito conhece a data verdadeira de pagamentos que estão com data ilegível, e o protocolo
+  verdadeiro de registros sem protocolo. O agente lista todos os de data desconhecida e não tem
+  como mostrar um protocolo que não existe nos arquivos.
+- **L3. A cobertura de 100% mede a aderência aos moldes desta base.** No conjunto de redação livre,
+  a extração deixa de entender algum campo em 22 de 40 pedidos. O gatilho do plano B detecta
+  todos os 22 e nenhum vira envio indevido, mas sem LLM eles terminam em pedir_informacao ou
+  escalar.
+- **L4. Valor seguido de vírgula** (`100,00, por`) não é lido pela regex de valor. Visto num teste
+  com texto inventado; não ocorre nos 8.000, onde o resíduo fica vazio. Nesse caso o pedido cai no
+  gatilho do plano B.

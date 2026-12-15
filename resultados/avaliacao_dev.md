@@ -57,7 +57,7 @@ Cada variante muda uma escolha e roda os 8.000 pedidos. "Mudam" conta os pedidos
 
 ## Distribuição das ações nos 8.000, comparada à do gabarito
 
-| ação | agente nos 8.000 | gabarito (parte dev) |
+| ação | agente nos 8.000 | gabarito (dev) |
 | --- | --- | --- |
 | enviar | 3980/8000 (49.8%) | 70/140 (50.0%) |
 | pedir_informacao | 2043/8000 (25.5%) | 35/140 (25.0%) |
