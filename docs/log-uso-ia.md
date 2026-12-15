@@ -347,3 +347,43 @@ Pare depois disso e me mostre o resultado. Registre este prompt como entrada nº
 
 ### Decisão do candidato
 _A preencher._
+
+## Entrada nº 6 — Documentos finais, conjunto de redação livre e plano B sem chamada real
+
+### Prompt
+```
+Resultado da conferência final aceito. A partir de agora ajustes estão liberados de novo,
+com uma condição: qualquer mudança que altere predições fica declarada como posterior à
+conferência, e os números de 60/60 continuam sendo os reportados.
+
+Nesta sessão, sem depender do LLM:
+1. Corrija o rótulo "(dev)" no relatório da conferência (só texto) e anote no log que a
+   correção veio depois.
+2. Feche os documentos:
+   - README final: como rodar do zero, onde colocar a base, o que foi implementado, o que
+     ficou fora de escopo, resultados (dev e conferência, com o intervalo de confiança)
+     e limitações conhecidas (L1 e as listas de candidatos com dados corrompidos).
+   - docs/qualidade-dados.md: para cada defeito, a contagem, o tratamento aplicado e o
+     que foi sinalizado ou descartado, em tabela.
+   - docs/arquitetura.md: componentes, alternativas descartadas e pontos de humano no
+     circuito, em texto curto que um avaliador leia em 5 minutos.
+   - docs/custo.md: custo do exercício até aqui (ferramentas de IA usadas no
+     desenvolvimento e custo de execução do pipeline) e a estrutura da projeção em
+     produção, deixando marcados os números que dependem do plano B.
+3. Prepare o conjunto de redação livre: gere em data/ (fora do git) uma planilha com 20
+   pedidos do desenvolvimento, cobrindo as três ações e os três canais, com o texto
+   original e uma coluna vazia para eu reescrever. Gere também os outros 40 reescritos
+   por regra ou modelo, marcados como sintéticos. No repositório entram só os textos
+   reescritos e os ids, não os originais.
+4. Deixe o plano B implementado e testado com um cliente simulado, com provedor e modelo
+   configuráveis por variável de ambiente, pronto para rodar quando a chave existir.
+
+Faça commits separados por assunto e pare antes de qualquer chamada real a LLM.
+Registre este prompt como entrada nº 6 do log.
+```
+
+### O que a IA produziu
+- **Correção posterior à conferência (só texto):** o relatório da conferência trazia "(dev)" nas
+  tabelas de variantes e de distribuição. O gerador (`src/avaliacao/avaliar.py`) passou a usar o
+  nome da parte avaliada, e o `resultados/avaliacao_conferencia.md` foi corrigido à mão, com nota.
+  A conferência não foi rodada de novo; números e predições não mudaram.

@@ -4,6 +4,8 @@
 
 Rodada única nos 60 pedidos separados na sessão 1, com o código já commitado antes de ver o resultado. Nenhum ajuste foi feito depois. As regras foram escritas olhando só os 140 de desenvolvimento, inclusive a regra do valor exato, criada a partir de 12 erros daquela parte.
 
+> Nota posterior (sessão 6): os rótulos "(dev)" das tabelas de variantes e de distribuição foram corrigidos à mão para "(conferência)"; só texto, os números são os da rodada única.
+
 ## Intervalo de confiança para envios indevidos
 
 Intervalo exato de Clopper-Pearson, 95%. Zero erros numa amostra pequena **não** é risco zero: o limite superior é a maior taxa ainda compatível com o que foi observado.
@@ -44,7 +46,7 @@ Gerado por `python -m avaliacao.avaliar`. Comparação com o gabarito por pedido
 
 Cada variante muda uma escolha e roda os 8.000 pedidos. "Mudam" conta os pedidos cuja ação difere da configuração padrão.
 
-| variante | ação correta (dev) | protocolo (dev) | envios indevidos (dev) | pedidos que mudam de ação (8.000) |
+| variante | ação correta (conferência) | protocolo (conferência) | envios indevidos (conferência) | pedidos que mudam de ação (8.000) |
 | --- | --- | --- | --- | --- |
 | padrão | 60/60 (100.0%) | 47/51 (92.2%) | 0 | 0 |
 | ordem: permissão antes da ambiguidade | 60/60 (100.0%) | 47/51 (92.2%) | 0 | 0 |
@@ -54,7 +56,7 @@ Cada variante muda uma escolha e roda os 8.000 pedidos. "Mudam" conta os pedidos
 
 ## Distribuição das ações nos 8.000, comparada à do gabarito
 
-| ação | agente nos 8.000 | gabarito (parte dev) |
+| ação | agente nos 8.000 | gabarito (conferência) |
 | --- | --- | --- |
 | enviar | 3980/8000 (49.8%) | 30/60 (50.0%) |
 | pedir_informacao | 2043/8000 (25.5%) | 15/60 (25.0%) |

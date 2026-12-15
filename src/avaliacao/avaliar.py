@@ -109,6 +109,7 @@ def pct(a, b):
 
 def relatorio(nome_parte, base_m, variantes, dist8000, dist_gold, validador, n_mudancas) -> str:
     c, m, erros = base_m["conf"], base_m["m"], base_m["erros"]
+    parte_curta = "conferência" if nome_parte.startswith("conferência") else "dev"
     L = [f"# Avaliação na parte de {nome_parte}", "",
          "Gerado por `python -m avaliacao.avaliar`. Comparação com o gabarito por pedido.", "",
          "## Resultado do agente (configuração padrão)", "",
@@ -139,7 +140,8 @@ def relatorio(nome_parte, base_m, variantes, dist8000, dist_gold, validador, n_m
     L += ["", "## Medições de desenho", "",
           "Cada variante muda uma escolha e roda os 8.000 pedidos. \"Mudam\" conta os pedidos cuja ação "
           "difere da configuração padrão.", "",
-          "| variante | ação correta (dev) | protocolo (dev) | envios indevidos (dev) | pedidos que mudam de ação (8.000) |",
+          f"| variante | ação correta ({parte_curta}) | protocolo ({parte_curta}) | envios indevidos ({parte_curta}) "
+          f"| pedidos que mudam de ação (8.000) |",
           "| --- | --- | --- | --- | --- |"]
     for nome, vm in variantes:
         mm = vm["m"]
@@ -148,7 +150,7 @@ def relatorio(nome_parte, base_m, variantes, dist8000, dist_gold, validador, n_m
     tot8 = sum(dist8000.values())
     totg = sum(dist_gold.values())
     L += ["", "## Distribuição das ações nos 8.000, comparada à do gabarito", "",
-          "| ação | agente nos 8.000 | gabarito (parte dev) |", "| --- | --- | --- |"]
+          f"| ação | agente nos 8.000 | gabarito ({parte_curta}) |", "| --- | --- | --- |"]
     for a in ACOES:
         L.append(f"| {a} | {pct(dist8000[a], tot8)} | {pct(dist_gold[a], totg)} |")
     return "\n".join(L) + "\n"
